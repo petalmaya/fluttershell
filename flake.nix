@@ -62,6 +62,7 @@
           pname = "vibepanel";
           version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).workspace.package.version;
           inherit src nativeBuildInputs buildInputs;
+          nativeCheckInputs = [ pkgs.dbus ];
           strictDeps = true;
         };
 
@@ -73,6 +74,10 @@
           commonArgs
           // {
             inherit cargoArtifacts;
+
+            preCheck = ''
+              export VIBEPANEL_TEST_DBUS_CONFIG="${pkgs.dbus}/share/dbus-1/session.conf"
+            '';
 
             # Make runtime graphics drivers available to GTK.
             preFixup = ''
